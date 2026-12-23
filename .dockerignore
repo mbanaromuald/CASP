@@ -1,0 +1,13 @@
+.git
+.env
+*.zip
+*.sqlite
+docs/*.pdf
+docs/*.docx
+config/config.php
+storage/install.lock
+storage/backups/*.zip
+storage/logs/*.log
+public/cache/*.json
+public/uploads/*/
+node_modules

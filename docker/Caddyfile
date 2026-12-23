@@ -1,0 +1,5 @@
+# HTTPS automatique (Let's Encrypt) : DOMAIN=votre-domaine.org dans .env
+{$DOMAIN:localhost} {
+    encode zstd gzip
+    reverse_proxy web:80
+}

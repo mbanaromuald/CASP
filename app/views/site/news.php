@@ -1,0 +1,6 @@
+<section class="sec"><h1 class="h1"><?= e(t('nav.news')) ?></h1>
+<?php if ($cats): ?><div class="chips"><a href="<?= e(url('/actualites')) ?>"<?= !$cat ? ' aria-current="true"' : '' ?>><?= e(t('region.all')) ?></a><?php foreach ($cats as $c): ?><a href="<?= e(url('/actualites') . '?cat=' . urlencode($c)) ?>"<?= $cat === $c ? ' aria-current="true"' : '' ?>><?= e($c) ?></a><?php endforeach; ?></div><?php endif; ?>
+<div class="news-grid"><?php foreach ($items as $n): ?>
+<article class="news-card"><a href="<?= e(url('/actualites/' . $n['slug'])) ?>"><?php if ($n['cover']): ?><img src="<?= e(aurl('/' . $n['cover'])) ?>" alt="" loading="lazy"><?php endif; ?><small><?= e(fmt_date($n['published_at'])) ?><?= $n['category'] ? ' · ' . e($n['category']) : '' ?></small><h3><?= e($n['title']) ?></h3><p><?= e(excerpt($n['excerpt'] ?: $n['body'], 150)) ?></p></a></article>
+<?php endforeach; if (!$items): ?><p><?= e(t('news.none')) ?></p><?php endif; ?></div>
+<nav class="pager"><?php if ($page > 1): ?><a class="btn ghost" href="?page=<?= $page - 1 ?><?= $cat ? '&cat=' . urlencode($cat) : '' ?>">←</a><?php endif; ?><?php if ($more): ?><a class="btn ghost" href="?page=<?= $page + 1 ?><?= $cat ? '&cat=' . urlencode($cat) : '' ?>">→</a><?php endif; ?></nav></section>

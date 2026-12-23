@@ -1,0 +1,109 @@
+# CASP — démarrage :  ./docker/init-env.sh && docker compose up -d --build
+name: casp
+
+x-casp-env: &casp-env
+  DB_DRIVER: mysql
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_NAME: ${DB_NAME:-casp}
+  DB_USER: ${DB_USER:-casp}
+  DB_PASS: ${DB_PASS:?Créez le fichier .env avec ./docker/init-env.sh}
+
+x-casp-volumes: &casp-volumes
+  - casp_config:/var/www/casp/config
+  - casp_storage:/var/www/casp/storage
+  - casp_uploads:/var/www/casp/public/uploads
+  - casp_cache:/var/www/casp/public/cache
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-casp}
+      MARIADB_USER: ${DB_USER:-casp}
+      MARIADB_PASSWORD: ${DB_PASS:?Créez le fichier .env avec ./docker/init-env.sh}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:?Créez le fichier .env avec ./docker/init-env.sh}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build: .
+    image: casp:1.2.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *casp-env
+      CASP_ROLE: web
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.org}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrateur}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      CASP_SEED: ${CASP_SEED:-base}
+    ports:
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80"
+    volumes: *casp-volumes
+
+  worker:
+    build: .
+    image: casp:1.2.0
+    restart: unless-stopped
+    depends_on:
+      - web
+    command: ["/usr/local/bin/worker-loop.sh"]
+    environment:
+      <<: *casp-env
+      CASP_ROLE: worker
+    volumes: *casp-volumes
+
+  # --- Optionnel : serveur de mail de test (docker compose --profile dev up -d)
+  # Dans Admin → Configuration guidée → Newsletter : serveur « mailpit », port 1025, sécurité « Aucune ». Boîte de réception : http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: ["dev"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  # --- Optionnel : partager votre instance locale avec un client distant (docker compose --profile share up -d)
+  # Adresse HTTPS publique temporaire (https://xxxx.trycloudflare.com) : docker compose logs tunnel
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["share"]
+    restart: unless-stopped
+    depends_on:
+      - web
+    command: ["tunnel", "--no-autoupdate", "--url", "http://web:80"]
+
+  # --- Optionnel : HTTPS automatique en production (docker compose --profile prod up -d), DOMAIN=votre-domaine.org
+  caddy:
+    image: caddy:2
+    profiles: ["prod"]
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  db_data:
+  casp_config:
+  casp_storage:
+  casp_uploads:
+  casp_cache:
+  caddy_data:
+  caddy_config:

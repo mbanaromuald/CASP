@@ -1,0 +1,3 @@
+<section class="sec narrow"><h1 class="h1"><?= e(t('search.open')) ?></h1>
+<form class="form inline" action="<?= e(url('/recherche')) ?>" method="get"><input type="search" name="q" value="<?= e($q) ?>" aria-label="<?= e(t('search.ph')) ?>"><button class="btn" type="submit"><?= e(t('search.go')) ?></button></form>
+<?php if ($q !== ''): ?><p class="meta"><?= e(t('search.count', ['n' => count($res)])) ?></p><ul class="results"><?php foreach ($res as $r): ?><li><a href="<?= e($r['url']) ?>"><strong><?= e($r['title']) ?></strong></a><small><?= e(t('stype.' . $r['type'])) ?></small><p><?= e($r['text']) ?></p></li><?php endforeach; ?></ul><?php endif; ?></section>

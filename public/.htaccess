@@ -1,0 +1,49 @@
+# CASP — configuration Apache (mutualisé)
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# HTTPS obligatoire (désactiver ces 3 lignes en développement local)
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1) [NC]
+RewriteCond %{ENV:CASP_HTTP_OK} !=1
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# Fichiers et dossiers réels servis tels quels, tout le reste → index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+<FilesMatch "\.(css|js|woff2?|png|jpe?g|webp|avif|svg|ico|gif|mp3)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "^(live|standings|bracket)\.json$">
+  Header set Cache-Control "public, max-age=3, must-revalidate"
+</FilesMatch>
+<FilesMatch "^sw\.js$">
+  Header set Cache-Control "no-cache"
+  Header set Service-Worker-Allowed "/"
+</FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/webp "access plus 1 year"
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml application/manifest+json
+</IfModule>
+
+AddType application/manifest+json .webmanifest
+
+# Fichiers sensibles
+<IfModule mod_authz_core.c>
+<FilesMatch "^(INSTALL_CODE\.txt|\.install_attempts|.*\.sqlite|.*\.log|.*\.sql)$">
+  Require all denied
+</FilesMatch>
+</IfModule>

@@ -1,0 +1,5 @@
+<section class="sec"><h1 class="h1"><?= e(t('nav.schedule')) ?> <small><?= $edition ? 'CASP ' . (int)$edition['year'] : '' ?></small></h1>
+<p><a class="btn ghost" href="<?= e(aurl('/programme.ics')) ?>"><?= e(t('sched.ics')) ?></a> <span class="meta"><?= e(t('sched.tz')) ?></span></p>
+<?php $day = ''; foreach ($items as $s): $d = substr($s['starts_at'], 0, 10); if ($d !== $day): $day = $d; ?><h2 class="h2" data-day="<?= e($d) ?>"><?= e(fmt_date($d . ' 00:00:00')) ?></h2><?php endif; ?>
+<div class="sched-row"><time data-utc="<?= e($s['starts_at']) ?>"><?= e(gmdate('H:i', strtotime($s['starts_at'] . ' UTC'))) ?> UTC</time><div><strong><?= e($s['title']) ?></strong><small><?= e(t('skind.' . $s['kind'])) ?><?= $s['location'] ? ' · ' . e($s['location']) : '' ?></small><?php if ($s['description']): ?><p><?= e($s['description']) ?></p><?php endif; ?></div><button class="btn ghost fav" type="button" data-fav="<?= (int)$s['id'] ?>" aria-pressed="false">☆</button></div>
+<?php endforeach; if (!$items): ?><p class="muted"><?= e(t('sched.empty')) ?></p><?php endif; ?></section>
