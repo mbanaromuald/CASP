@@ -1,0 +1,12 @@
+# Configuration locale et secrets (clé d'application, mots de passe)
+config/config.php
+.env
+
+# Données d'exécution
+storage/logs/*
+storage/backups/*
+storage/queue/*
+storage/*.sqlite
+public/cache/*
+public/uploads/*
+!storage/**/.htaccess
